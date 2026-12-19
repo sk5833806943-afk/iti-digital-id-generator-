@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITI Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      border: 1px solid #665522;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .admin-table th {
+      color: #f5cc55;
+      background: #171d29;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>ITI ADMIN DASHBOARD</h1>
+    <p>Student Management Demo</p>
+  </header>
+
+  <main class="container">
+
+    <section class="form-card">
+      <h2>Dashboard Overview</h2>
+      <p>Total Registered Students:</p>
+      <h1 id="totalStudents" style="color:#f5cc55;">0</h1>
+      <button onclick="loadStudents()">Refresh Student List</button>
+    </section>
+
+    <section class="form-card">
+      <h2>Registered Students</h2>
+
+      <p id="message">Loading students...</p>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Roll</th>
+              <th>Trade</th>
+              <th>Session</th>
+            </tr>
+          </thead>
+          <tbody id="studentTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (character) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[character];
+      });
+    }
+
+    async function loadStudents() {
+      const message = document.getElementById("message");
+      const table = document.getElementById("studentTable");
+
+      message.textContent = "Loading...";
+      table.innerHTML = "";
+
+      try {
+        const response = await fetch("/api/students");
+        const result = await response.json();
+
+        if (!response.ok || !Array.isArray(result)) {
+          throw new Error("Unable to load student records.");
+        }
+
+        document.getElementById("totalStudents").textContent = result.length;
+
+        if (result.length === 0) {
+          message.textContent = "No students registered yet.";
+          return;
+        }
+
+        message.textContent = "Student records loaded.";
+
+        table.innerHTML = result.map(student => `
+          <tr>
+            <td>${escapeHTML(student.id)}</td>
+            <td>${escapeHTML(student.name)}</td>
+            <td>${escapeHTML(student.roll)}</td>
+            <td>${escapeHTML(student.trade)}</td>
+            <td>${escapeHTML(student.session)}</td>
+          </tr>
+        `).join("");
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    }
+
+    loadStudents();
+  </script>
+
+</body>
+</html>
