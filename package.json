@@ -1,0 +1,14 @@
+
+{
+  "name": "iti-digital-id-generator",
+  "version": "1.0.0",
+  "description": "ITI Student Digital ID & Certificate Verification Generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
