@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITI Certificate Generator</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .certificate {
+      background: #fffdf5;
+      color: #171717;
+      border: 8px double #b89632;
+      outline: 2px solid #b89632;
+      outline-offset: -15px;
+      padding: 45px 25px;
+      text-align: center;
+      margin-top: 25px;
+      border-radius: 5px;
+    }
+
+    .certificate h1 {
+      color: #9a741c;
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+
+    .certificate h2 {
+      color: #171717;
+      font-size: 24px;
+      margin: 25px 0;
+    }
+
+    .certificate p {
+      line-height: 2;
+      font-size: 16px;
+    }
+
+    .student-name {
+      color: #9a741c;
+      font-size: 26px;
+      font-weight: bold;
+      margin: 15px 0;
+      border-bottom: 2px solid #b89632;
+      display: inline-block;
+      padding: 0 20px 5px;
+    }
+
+    .certificate-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 55px;
+      gap: 20px;
+    }
+
+    .signature {
+      border-top: 1px solid #333;
+      padding-top: 8px;
+      min-width: 120px;
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #certificate, #certificate * {
+        visibility: visible;
+      }
+
+      #certificate {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header no-print">
+    <h1>ITI CERTIFICATE GENERATOR</h1>
+    <p>Digital Student Certificate Demo</p>
+  </header>
+
+  <main class="container">
+
+    <section class="form-card no-print">
+      <h2>Certificate Details</h2>
+
+      <label>Student Name</label>
+      <input type="text" id="studentName" placeholder="Enter student name">
+
+      <label>Trade Name</label>
+      <input type="text" id="trade" placeholder="Enter ITI trade">
+
+      <label>Institute Name</label>
+      <input type="text" id="institute" placeholder="Enter institute name">
+
+      <label>Session</label>
+      <input type="text" id="session" placeholder="Example: 2026-2027">
+
+      <label>Certificate ID</label>
+      <input type="text" id="certificateId" placeholder="Enter demo certificate ID">
+
+      <button type="button" onclick="generateCertificate()">
+        Generate Certificate
+      </button>
+    </section>
+
+    <section class="certificate" id="certificate">
+      <h1>INSTITUTE DEMO CERTIFICATE</h1>
+      <p>STUDENT ACHIEVEMENT RECORD</p>
+
+      <h2>CERTIFICATE</h2>
+
+      <p>This is to certify that</p>
+
+      <div class="student-name" id="showName">
+        STUDENT NAME
+      </div>
+
+      <p>
+        has completed the educational demo record for
+      </p>
+
+      <h2 id="showTrade">ITI TRADE</h2>
+
+      <p>
+        Institute:
+        <strong id="showInstitute">Institute Name</strong>
+      </p>
+
+      <p>
+        Academic Session:
+        <strong id="showSession">2026-2027</strong>
+      </p>
+
+      <p>
+        Demo Certificate ID:
+        <strong id="showId">DEMO-0001</strong>
+      </p>
+
+      <div class="certificate-footer">
+        <div class="signature">
+          Student
+        </div>
+
+        <div class="signature">
+          Authorized Demo
+        </div>
+      </div>
+    </section>
+
+    <button class="no-print" onclick="window.print()">
+      Print / Save as PDF
+    </button>
+
+  </main>
+
+  <script>
+    function generateCertificate() {
+      const name = document.getElementById("studentName").value.trim();
+      const trade = document.getElementById("trade").value.trim();
+      const institute = document.getElementById("institute").value.trim();
+      const session = document.getElementById("session").value.trim();
+      const certificateId = document.getElementById("certificateId").value.trim();
+
+      if (!name || !trade || !institute || !session || !certificateId) {
+        alert("Please fill all certificate details.");
+        return;
+      }
+
+      document.getElementById("showName").textContent = name;
+      document.getElementById("showTrade").textContent = trade;
+      document.getElementById("showInstitute").textContent = institute;
+      document.getElementById("showSession").textContent = session;
+      document.getElementById("showId").textContent = certificateId;
+    }
+  </script>
+
+</body>
+</html>
