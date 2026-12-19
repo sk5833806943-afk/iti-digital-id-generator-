@@ -1,0 +1,181 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080b12;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #151923, #25200e);
+  border-bottom: 2px solid #d4af37;
+}
+
+.header h1 {
+  color: #f5cc55;
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.header p {
+  color: #cccccc;
+  margin-top: 10px;
+}
+
+.container {
+  width: 92%;
+  max-width: 850px;
+  margin: 30px auto;
+}
+
+.welcome,
+.form-card,
+.id-card,
+.verify-card {
+  background: linear-gradient(145deg, #171d29, #0e121b);
+  border: 1px solid #b89632;
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+h2 {
+  color: #f5cc55;
+  margin-bottom: 18px;
+}
+
+.welcome p {
+  color: #cccccc;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #f5cc55;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #665522;
+  background: #080b12;
+  color: white;
+  outline: none;
+}
+
+input:focus {
+  border-color: #f5cc55;
+  box-shadow: 0 0 8px #b89632;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f5cc55, #a77b17);
+  color: #111111;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(245, 204, 85, 0.3);
+}
+
+.id-card {
+  display: none;
+  text-align: center;
+}
+
+#studentDetails {
+  line-height: 2;
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+#qrImage {
+  width: 150px;
+  height: 150px;
+  display: block;
+  margin: 15px auto;
+  background: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+#message,
+#verifyResult {
+  margin-top: 15px;
+  color: #f5cc55;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #aaaaaa;
+  border-top: 1px solid #665522;
+}
+
+@media (max-width: 600px) {
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .container {
+    width: 94%;
+  }
+
+  .welcome,
+  .form-card,
+  .id-card,
+  .verify-card {
+    padding: 18px;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #idCard,
+  #idCard * {
+    visibility: visible;
+  }
+
+  #idCard {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white;
+    color: black;
+    border: 2px solid #b89632;
+    box-shadow: none;
+  }
+
+  #printBtn {
+    display: none;
+  }
+}
