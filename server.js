@@ -3,6 +3,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const QRCode = require("qrcode");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,13 +17,123 @@ function readStudents() {
   if (!fs.existsSync(DATA_FILE)) {
     fs.writeFileSync(DATA_FILE, "[]");
   }
-
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
 }
 
 function saveStudents(students) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(students, null, 2));
 }
+
+// Admin session helpers
+function safeEqual(a, b) {
+  const first = Buffer.from(String(a));
+  const second = Buffer.from(String(b));
+  return first.length === second.length &&
+    crypto.timingSafeEqual(first, second);
+}
+
+function createToken(username) {
+  const payload = Buffer.from(JSON.stringify({
+    username,
+    expires: Date.now() + 8 * 60 * 60 * 1000
+  })).toString("base64url");
+
+  const signature = crypto
+    .createHmac("sha256", process.env.ADMIN_SESSION_SECRET)
+    .update(payload)
+    .digest("base64url");
+
+  return `${payload}.${signature}`;
+}
+
+function verifyToken(token) {
+  try {
+    const [payload, signature] = token.split(".");
+    if (!payload || !signature) return false;
+
+    const expected = crypto
+      .createHmac("sha256", process.env.ADMIN_SESSION_SECRET)
+      .update(payload)
+      .digest("base64url");
+
+    if (!safeEqual(signature, expected)) return false;
+
+    const data = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    );
+
+    return data.username === process.env.ADMIN_USERNAME &&
+      data.expires > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function adminAuth(req, res, next) {
+  const cookies = req.headers.cookie || "";
+  const match = cookies.match(/(?:^|;\s*)admin_session=([^;]+)/);
+  const token = match ? decodeURIComponent(match[1]) : "";
+
+  if (!token || !verifyToken(token)) {
+    return res.status(401).json({
+      success: false,
+      message: "Please login as admin."
+    });
+  }
+
+  next();
+}
+
+// Admin Login
+app.post("/api/admin/login", (req, res) => {
+  const { username, password } = req.body || {};
+
+  if (!process.env.ADMIN_USERNAME ||
+      !process.env.ADMIN_PASSWORD ||
+      !process.env.ADMIN_SESSION_SECRET) {
+    return res.status(503).json({
+      success: false,
+      message: "Admin settings are missing in server environment."
+    });
+  }
+
+  if (
+    !safeEqual(username || "", process.env.ADMIN_USERNAME) ||
+    !safeEqual(password || "", process.env.ADMIN_PASSWORD)
+  ) {
+    return res.status(401).json({
+      success: false,
+      message: "Wrong username or password."
+    });
+  }
+
+  const token = createToken(process.env.ADMIN_USERNAME);
+
+  res.cookie("admin_session", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 8 * 60 * 60 * 1000,
+    path: "/"
+  });
+
+  res.json({
+    success: true,
+    message: "Admin login successful."
+  });
+});
+
+// Admin Logout
+app.post("/api/admin/logout", (req, res) => {
+  res.clearCookie("admin_session", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/"
+  });
+
+  res.json({ success: true, message: "Logged out." });
+});
 
 // Student Registration
 app.post("/api/students", async (req, res) => {
@@ -37,7 +148,6 @@ app.post("/api/students", async (req, res) => {
     }
 
     const students = readStudents();
-
     const alreadyExists = students.some(
       student => student.roll.toLowerCase() === String(roll).toLowerCase()
     );
@@ -50,7 +160,6 @@ app.post("/api/students", async (req, res) => {
     }
 
     const id = "ITI" + Date.now().toString().slice(-8);
-
     const protocol = req.get("x-forwarded-proto") || req.protocol;
     const baseUrl = `${protocol}://${req.get("host")}`;
     const verifyUrl = `${baseUrl}/verify.html?id=${id}`;
@@ -77,7 +186,6 @@ app.post("/api/students", async (req, res) => {
       student,
       qrCode
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({
@@ -86,8 +194,9 @@ app.post("/api/students", async (req, res) => {
     });
   }
 });
-// Get All Students for Demo Admin Dashboard
-app.get("/api/students", (req, res) => {
+
+// Protected Admin Student List
+app.get("/api/students", adminAuth, (req, res) => {
   try {
     const students = readStudents();
 
@@ -100,7 +209,6 @@ app.get("/api/students", (req, res) => {
     }));
 
     res.json(safeStudents);
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -109,15 +217,11 @@ app.get("/api/students", (req, res) => {
   }
 });
 
-
-// Verify Student
+// Public Student Verification
 app.get("/api/verify/:id", (req, res) => {
   try {
     const students = readStudents();
-
-    const student = students.find(
-      item => item.id === req.params.id
-    );
+    const student = students.find(item => item.id === req.params.id);
 
     if (!student) {
       return res.status(404).json({
@@ -137,7 +241,6 @@ app.get("/api/verify/:id", (req, res) => {
         status: student.status
       }
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
