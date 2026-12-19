@@ -86,6 +86,29 @@ app.post("/api/students", async (req, res) => {
     });
   }
 });
+// Get All Students for Demo Admin Dashboard
+app.get("/api/students", (req, res) => {
+  try {
+    const students = readStudents();
+
+    const safeStudents = students.map(student => ({
+      id: student.id,
+      name: student.name,
+      roll: student.roll,
+      trade: student.trade,
+      session: student.session
+    }));
+
+    res.json(safeStudents);
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Unable to load students."
+    });
+  }
+});
+
 
 // Verify Student
 app.get("/api/verify/:id", (req, res) => {
