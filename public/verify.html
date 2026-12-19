@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITI Student Verification</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .verification-box {
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .verification-status {
+      color: #55df91;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .student-info {
+      text-align: left;
+      line-height: 2;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>ITI DIGITAL ID</h1>
+    <p>Student Certificate Verification Portal</p>
+  </header>
+
+  <main class="container">
+    <section class="form-card verification-box">
+      <h2>Student ID Verification</h2>
+
+      <p id="status" class="verification-status">
+        Checking Student ID...
+      </p>
+
+      <div id="studentInfo" class="student-info"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>ITI Digital ID Generator | Educational Demo Project</p>
+  </footer>
+
+  <script>
+    const statusBox = document.getElementById("status");
+    const infoBox = document.getElementById("studentInfo");
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, function (character) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[character];
+      });
+    }
+
+    async function verifyStudent() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      if (!id) {
+        statusBox.textContent = "Student ID Missing!";
+        statusBox.style.color = "#ff6868";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          "/api/verify/" + encodeURIComponent(id)
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error("Student record not found.");
+        }
+
+        const student = result.student;
+
+        statusBox.textContent = "✓ STUDENT VERIFIED";
+        statusBox.style.color = "#55df91";
+
+        infoBox.innerHTML = `
+          <p><strong>Student ID:</strong> ${escapeHTML(student.id)}</p>
+          <p><strong>Name:</strong> ${escapeHTML(student.name)}</p>
+          <p><strong>Trade:</strong> ${escapeHTML(student.trade)}</p>
+          <p><strong>Institute:</strong> ${escapeHTML(student.institute)}</p>
+          <p><strong>Session:</strong> ${escapeHTML(student.session)}</p>
+          <p><strong>Status:</strong> ${escapeHTML(student.status)}</p>
+        `;
+
+      } catch (error) {
+        statusBox.textContent = "✕ VERIFICATION FAILED";
+        statusBox.style.color = "#ff6868";
+        infoBox.textContent = error.message;
+      }
+    }
+
+    verifyStudent();
+  </script>
+
+</body>
+</html>
