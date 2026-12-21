@@ -1,59 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITI Digital ID - Admin Panel</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: white;
+  min-height: 100vh;
+}
+
+.header {
+  background: #151d30;
+  padding: 25px 15px;
+  text-align: center;
+  border-bottom: 2px solid #d5a936;
+}
+
+.header h1 {
+  color: #f5cc55;
+  font-size: 25px;
+}
+
+.header p {
+  color: #b8c0d0;
+  margin-top: 8px;
+}
+
+.container {
+  width: 94%;
+  max-width: 1100px;
+  margin: 30px auto;
+}
+
+.card {
+  background: #151d30;
+  border: 1px solid #574822;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 10px 30px #0005;
+}
+
+.login-card {
+  max-width: 430px;
+  margin: 45px auto;
+}
+
+h2 {
+  color: #f5cc55;
+  margin-bottom: 15px;
+}
+
+p {
+  color: #c4cad5;
+  line-height: 1.6;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #665522;
+  border-radius: 8px;
+  background: #0b1020;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  background: #d5a936;
+  color: #101010;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#loginMessage, #message {
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+.total {
+  font-size: 38px;
+  color: #f5cc55;
+  margin: 12px 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  min-width: 600px;
+}
+
+th, td {
+  border: 1px solid #574822;
+  padding: 12px;
+  text-align: left;
+}
+
+th {
+  color: #f5cc55;
+  background: #0b1020;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8e98aa;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <h1>ITI DIGITAL ID</h1>
+  <p>ADMIN MANAGEMENT PANEL</p>
+</header>
+
+<main class="container">
+
+  <!-- LOGIN -->
+  <section class="card login-card" id="loginSection">
+
+    <h2>Admin Login</h2>
+    <p>Enter your administrator credentials.</p>
+
+    <form id="loginForm">
+
+      <input
+        type="text"
+        id="username"
+        placeholder="Admin Username"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Admin Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        LOGIN TO DASHBOARD
+      </button>
+
+    </form>
+
+    <p id="loginMessage" role="status"></p>
+
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardSection" class="hidden">
+
+    <div class="card">
+      <h2>Dashboard Overview</h2>
+      <p>Total Registered Students</p>
+
+      <div class="total" id="totalStudents">0</div>
+
+      <button onclick="loadStudents()">REFRESH</button>
+      <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="card">
+      <h2>Registered Students</h2>
+
+      <p id="message">Loading records...</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Roll</th>
+              <th>Trade</th>
+              <th>Session</th>
+            </tr>
+          </thead>
+
+          <tbody id="studentTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
 </main>
 
-  <script>
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, function (character) {
-        return {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        }[character];
-      });
+<footer>
+  ITI Digital ID Generator | Educational Demo
+</footer>
+
+<script>
+
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
+
+function showLogin(message = "") {
+  loginSection.classList.remove("hidden");
+  dashboardSection.classList.add("hidden");
+  document.getElementById("loginMessage").textContent = message;
+}
+
+function showDashboard() {
+  loginSection.classList.add("hidden");
+  dashboardSection.classList.remove("hidden");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+async function loadStudents() {
+
+  const message = document.getElementById("message");
+  const table = document.getElementById("studentTable");
+
+  message.textContent = "Loading students...";
+  table.innerHTML = "";
+
+  try {
+
+    const response = await fetch("/api/students", {
+      method: "GET",
+      credentials: "same-origin"
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      showLogin("Please login to access the dashboard.");
+      return;
     }
 
-    async function loadStudents() {
-      const message = document.getElementById("message");
-      const table = document.getElementById("studentTable");
+    const result = await response.json();
 
-      message.textContent = "Loading...";
-      table.innerHTML = "";
-
-      try {
-        const response = await fetch("/api/students");
-        const result = await response.json();
-
-        if (!response.ok || !Array.isArray(result)) {
-          throw new Error("Unable to load student records.");
-        }
-
-        document.getElementById("totalStudents").textContent = result.length;
-
-        if (result.length === 0) {
-          message.textContent = "No students registered yet.";
-          return;
-        }
-
-        message.textContent = "Student records loaded.";
-
-        table.innerHTML = result.map(student => `
-          <tr>
-            <td>${escapeHTML(student.id)}</td>
-            <td>${escapeHTML(student.name)}</td>
-            <td>${escapeHTML(student.roll)}</td>
-            <td>${escapeHTML(student.trade)}</td>
-            <td>${escapeHTML(student.session)}</td>
-          </tr>
-        `).join("");
-
-      } catch (error) {
-        message.textContent = error.message;
-      }
+    if (!response.ok || !Array.isArray(result)) {
+      throw new Error(result.message || "Unable to load students.");
     }
 
-    loadStudents();
-  </script>
+    showDashboard();
+
+    document.getElementById("totalStudents").textContent = result.length;
+
+    if (result.length === 0) {
+      message.textContent = "No students registered yet.";
+      return;
+    }
+
+    message.textContent = "Student records loaded successfully.";
+
+    table.innerHTML = result.map(student => `
+      <tr>
+        <td>${escapeHTML(student.id)}</td>
+        <td>${escapeHTML(student.name)}</td>
+        <td>${escapeHTML(student.roll)}</td>
+        <td>${escapeHTML(student.trade)}</td>
+        <td>${escapeHTML(student.session)}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("loginMessage");
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+
+  button.disabled = true;
+  message.textContent = "Checking login...";
+
+  try {
+
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Login failed.");
+    }
+
+    document.getElementById("password").value = "";
+
+    await loadStudents();
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+
+});
+
+async function logout() {
+
+  try {
+
+    const response = await fetch("/api/admin/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+      throw new Error("Logout failed.");
+    }
+
+    document.getElementById("loginForm").reset();
+    document.getElementById("studentTable").innerHTML = "";
+    document.getElementById("totalStudents").textContent = "0";
+
+    showLogin("You have logged out successfully.");
+
+  } catch (error) {
+    alert(error.message);
+  }
+
+}
+
+// Check current session
+loadStudents();
+
+</script>
 
 </body>
 </html>
